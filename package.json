@@ -1,7 +1,7 @@
 {
-  "name": "@hadron/hadrontool-ms-exchange",
+  "name": "@amalit/amatool-ms-exchange",
   "version": "0.1.0",
-  "description": "Hadron MS Exchange tool — owns the Microsoft Graph email provider relationship: OAuth tokens, mail operations, and webhook subscriptions, behind a provider-neutral HTTP surface.",
+  "description": "Amalit MS Exchange tool — owns the Microsoft Graph email provider relationship: OAuth tokens, mail operations, and webhook subscriptions, behind a provider-neutral HTTP surface.",
   "type": "module",
   "main": "dist/index.js",
   "engines": {
@@ -17,7 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:push": "prisma db push",
-    "db:test-setup": "DATABASE_URL=postgresql://holger@localhost:5432/hadrontool_ms_exchange_test prisma db push"
+    "db:test-setup": "DATABASE_URL=postgresql://holger@localhost:5432/amatool_ms_exchange_test prisma db push"
   },
   "dependencies": {
     "@microsoft/microsoft-graph-client": "^3.0.7",

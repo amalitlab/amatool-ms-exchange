@@ -1,7 +1,7 @@
 /**
  * AES-256-GCM encryption for refresh tokens at rest.
  *
- * Wire format matches hadron-server's ExchangeConnection encryption
+ * Wire format matches amalit-server's ExchangeConnection encryption
  * (iv(12) ‖ authTag(16) ‖ ciphertext, base64) so the one-time Phase-2 token
  * transfer is a decrypt-with-core-key / encrypt-with-tool-key pipe with no
  * format conversion. The KEY is this tool's own TOKEN_ENCRYPTION_KEY — core's

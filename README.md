@@ -1,19 +1,19 @@
-# hadrontool-ms-exchange
+# amatool-ms-exchange
 
-Microsoft Exchange email tool for the Hadron platform — a standalone
+Microsoft Exchange email tool for the Amalit platform — a standalone
 capability tool that **owns the Microsoft Graph provider relationship**:
 OAuth refresh tokens, mail operations, and webhook subscriptions. It exposes
-a **provider-neutral** operations surface over HTTP; `hadron-server` stays
+a **provider-neutral** operations surface over HTTP; `amalit-server` stays
 the front door (identity, authorization, the email contract) and calls this
 service with already-authorized requests.
 
 One tool per provider: this tool is Exchange/Graph only. Gmail lands later as
 a sibling tool. Provider-neutrality lives at the core boundary —
-hadron-server's email surface dispatches by `connection.provider`.
+amalit-server's email surface dispatches by `connection.provider`.
 
 See [docs/architecture.md](docs/architecture.md) for the boundary, the two
 planes, and the decisions behind them. Extraction tracking:
-[hadron-server#396](https://github.com/hadron-memory/hadron-server/issues/396).
+[amalit-server#396](https://github.com/amalitlab/hadron-server/issues/396).
 
 ## Surface
 
@@ -39,7 +39,7 @@ in production the service refuses to start without it. Only
 `send-draft`, `delete-message`, `mark-read`, `flag-message`,
 `categorize-message`.
 
-**Calendar reads** (non-mutating, delegated `Calendars.Read`; hadron-server#633):
+**Calendar reads** (non-mutating, delegated `Calendars.Read`; amalit-server#633):
 
 - `get-schedule` `{ connectionId, start, end, schedules? }` → `{ schedules: [{ id, busy: [{start,end}], error }] }`.
   Busy intervals only (busy, tentative and out-of-office); no subject, location
@@ -52,7 +52,7 @@ in production the service refuses to start without it. Only
   schedule count is a `validation_error` before any Graph call.
 - No `get-event`, `list-calendars` or calendar write operation exists.
 
-**Re-consent:** hadron-server builds the authorize URL, so its scope list (hadron-server#633) must add `Calendars.Read`; this tool sends **no** `scope` on the code exchange or the refresh, so Microsoft answers with the scopes actually consented: the token carries every scope the user consented to. Keep the Azure AD app registration minimal (no scopes beyond those this tool needs), because anything the registration offers can end up on the token. `Calendars.Read` must also be
+**Re-consent:** amalit-server builds the authorize URL, so its scope list (amalit-server#633) must add `Calendars.Read`; this tool sends **no** `scope` on the code exchange or the refresh, so Microsoft answers with the scopes actually consented: the token carries every scope the user consented to. Keep the Azure AD app registration minimal (no scopes beyond those this tool needs), because anything the registration offers can end up on the token. `Calendars.Read` must also be
 added to the app registration before it can be granted. A connection made before that has
 a token without it: its calendar reads answer `provider_scope_missing` (HTTP 403, `scope` field; only for a Graph access-denied code, any other 403 is `provider_forbidden`).
 That is NOT `connection_unauthorized`: the mailbox grant is intact, the connection is not marked
@@ -77,7 +77,7 @@ curl -sS -X POST http://hadrontool-ms-exchange:8080/ops/list-messages \
 
 Folder subscriptions turn Graph notifications into normalized events —
 `email.received` (inbox) / `email.sent` (sentitems) with the neutral message
-shape — POSTed to `CORE_EVENTS_URL` (hadron-server's internal ingress) with
+shape — POSTed to `CORE_EVENTS_URL` (amalit-server's internal ingress) with
 `CORE_EVENTS_TOKEN`. Unset ⇒ logged and dropped; a missing consumer never
 breaks webhook handling. The transport is HTTP now, designed to wrap behind a
 NATS subject later.
@@ -90,7 +90,7 @@ NATS subject later.
 - **Webhook authenticity**: the Graph `clientState` is an HMAC of
   `(connectionId, folder)` under `WEBHOOK_CLIENT_STATE_SECRET`, verified on
   every notification; redeliveries are deduped.
-- **No authorization logic here**: hadron-server authorizes every request
+- **No authorization logic here**: amalit-server authorizes every request
   *before* calling this tool — the tool never re-implements grants.
 
 ## Development
@@ -98,11 +98,11 @@ NATS subject later.
 ```bash
 npm install
 cp .env.example .env           # fill in what you need; see comments
-createdb hadrontool_ms_exchange && npm run db:push
+createdb amatool_ms_exchange && npm run db:push
 npm run dev                    # tsx watch on src/index.ts
 
 npm test                       # vitest — requires the test DB once:
-createdb hadrontool_ms_exchange_test && npm run db:test-setup
+createdb amatool_ms_exchange_test && npm run db:test-setup
 ```
 
 Tests run the real HTTP surface + real Postgres over a fake Graph provider —

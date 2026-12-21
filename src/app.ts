@@ -46,7 +46,7 @@ export function createApp(db: Db, provider: MsGraphProvider, forward: EventForwa
 
   app.get('/info', requireToolToken, (_req, res) => {
     res.json({
-      name: 'hadrontool-ms-exchange',
+      name: 'amatool-ms-exchange',
       version: VERSION,
       provider: 'ms-exchange',
       operations: Object.keys(OPERATIONS),

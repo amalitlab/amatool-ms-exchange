@@ -13,7 +13,7 @@ import { msGraphProvider } from './providers/msgraph/client.js';
 const app = createApp(db, msGraphProvider, forwardEventToCore);
 
 app.listen(config.port, () => {
-  logInfo(`hadrontool-ms-exchange listening on :${config.port}`);
+  logInfo(`amatool-ms-exchange listening on :${config.port}`);
   if (!config.microsoftClientId || !config.microsoftClientSecret) {
     logInfo('MICROSOFT_CLIENT_ID/SECRET not set — provider calls will return provider_not_configured');
   }

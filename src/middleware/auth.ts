@@ -1,6 +1,6 @@
 /**
  * Bearer-token gate for the internal operations plane (mirrors
- * hadrontool-pdf): every /ops/* and /connections* request must carry
+ * amatool-pdf): every /ops/* and /connections* request must carry
  * `Authorization: Bearer <MS_EXCHANGE_TOOL_TOKEN>`. In production the
  * service refuses to boot without the token (src/config.ts), so an
  * unauthenticated deploy cannot exist; in development an unset token

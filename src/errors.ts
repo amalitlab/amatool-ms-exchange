@@ -1,7 +1,7 @@
 /**
  * Typed error catalog — the spec 002 contract (contracts/error-codes.md).
  *
- * Codes are the PUBLIC surface: hadron-server's emailClient passes them
+ * Codes are the PUBLIC surface: amalit-server's emailClient passes them
  * through to GraphQL `extensions.code` / MCP errors verbatim, so their
  * meanings must stay stable. New codes may be added; existing ones never
  * change meaning.

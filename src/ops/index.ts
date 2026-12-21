@@ -2,16 +2,16 @@
  * Provider-neutral operations — the spec 002 contract surface.
  *
  * Operation names, input shapes, and error codes follow
- * spec-kits/specs/002-generic-email-tool/contracts/. hadron-server's
+ * spec-kits/specs/002-generic-email-tool/contracts/. amalit-server's
  * emailClient calls POST /ops/<name>; nothing Microsoft-specific leaks out of
  * this layer (Graph types are normalized to EmailMessage / EmailFolder; even
  * the flag vocabulary is neutral).
  *
- * v1 implements the operations that existed in hadron-server + PR #51:
+ * v1 implements the operations that existed in amalit-server + PR #51:
  * list-messages, get-message, list-folders, reply-to-message, move-message,
  * save-draft, update-draft, send-draft, delete-message, mark-read,
  * flag-message, categorize-message, plus the calendar reads get-schedule and
- * list-events (hadrontool-ms-exchange#7). search-messages / forward-message /
+ * list-events (amatool-ms-exchange#7). search-messages / forward-message /
  * attachments are additive later.
  *
  * Every operation's input is validated ONCE against its single schema

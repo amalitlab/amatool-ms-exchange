@@ -1,8 +1,8 @@
-// hadrontool-ms-exchange — the tool's OWN small database.
+// amatool-ms-exchange — the tool's OWN small database.
 //
-// Boundary (hadron-server#396, decided 2026-07-08): this tool owns everything
+// Boundary (amalit-server#396, decided 2026-07-08): this tool owns everything
 // provider-specific — encrypted Microsoft refresh tokens, Graph webhook
-// subscription state, notification dedupe, idempotency records. hadron-server
+// subscription state, notification dedupe, idempotency records. amalit-server
 // keeps only the connection identity record and runs authorization BEFORE it
 // ever calls this service; there are zero Graph columns in core.
 
@@ -20,7 +20,7 @@ enum ConnectionStatus {
   ERROR
 }
 
-/// One connected Microsoft mailbox. The `id` is returned to hadron-server at
+/// One connected Microsoft mailbox. The `id` is returned to amalit-server at
 /// creation time and is the `connectionId` every operation call carries.
 model Connection {
   id                String           @id @default(cuid())

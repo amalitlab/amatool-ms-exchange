@@ -1,5 +1,5 @@
 /**
- * Minimal structured-ish logger (mirrors hadrontool-pdf's posture: console
+ * Minimal structured-ish logger (mirrors amatool-pdf's posture: console
  * with a stable prefix, no logging framework until the platform picks one).
  */
 

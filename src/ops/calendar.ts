@@ -1,6 +1,6 @@
 /**
  * Calendar read helpers: the input schemas (window rules) and the
- * normalizers from Graph shapes to the neutral shapes hadron-server's
+ * normalizers from Graph shapes to the neutral shapes amalit-server's
  * emailClient reads from the calendar tools (ToolCalendarEvent,
  * ToolScheduleFreeBusy). Pure functions: no I/O, so the rules are testable
  * without Graph.
@@ -12,9 +12,9 @@ import type { GraphEvent, GraphScheduleInfo } from '../providers/msgraph/types.j
 
 /**
  * Limits. `top` (max 100, default 25) and `schedules` (max 20) are
- * hadrontool-google-cal's values. google-cal has NO window cap, so the span
+ * amatool-google-cal's values. google-cal has NO window cap, so the span
  * cap is new here: a proposed value, one constant, a one-line change if the
- * owner rules otherwise (hadrontool-ms-exchange#7 gate, open ruling 1).
+ * owner rules otherwise (amatool-ms-exchange#7 gate, open ruling 1).
  */
 export const MAX_WINDOW_DAYS = 31;
 export const DEFAULT_TOP = 25;

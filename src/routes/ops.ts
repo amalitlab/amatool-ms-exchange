@@ -3,7 +3,7 @@
  *
  * The request body carries the operation input (spec 002 shapes) plus an
  * optional `idempotencyKey` for mutating operations; every response is JSON.
- * Errors use the typed catalog (src/errors.ts) — hadron-server's emailClient
+ * Errors use the typed catalog (src/errors.ts) — amalit-server's emailClient
  * passes the `error` code through to GraphQL/MCP verbatim.
  */
 import { Router } from 'express';

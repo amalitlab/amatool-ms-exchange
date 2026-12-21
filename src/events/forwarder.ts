@@ -1,6 +1,6 @@
 /**
- * Event plane, tool → core (decided 2026-07-08, hadron-server#396): normalized
- * email events are POSTed to hadron-server's internal ingress over HTTP now,
+ * Event plane, tool → core (decided 2026-07-08, amalit-server#396): normalized
+ * email events are POSTed to amalit-server's internal ingress over HTTP now,
  * designed so the transport can wrap behind a NATS subject later without
  * touching callers. Unset CORE_EVENTS_URL ⇒ events are logged and dropped —
  * a missing consumer never breaks webhook handling.

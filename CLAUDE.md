@@ -1,15 +1,15 @@
-# Agent dev guide — hadrontool-ms-exchange
+# Agent dev guide — amatool-ms-exchange
 
-**hadrontool-ms-exchange** (renamed from `hadrontool-email`, 2026-07-08) is an
-independently-deployed **Microsoft Exchange email tool** for the Hadron platform: it owns the
+**amatool-ms-exchange** (renamed from `hadrontool-email` on 2026-07-08, and from `hadrontool-ms-exchange` in the Amalit rename) is an
+independently-deployed **Microsoft Exchange email tool** for the Amalit platform: it owns the
 Graph provider relationship — OAuth refresh tokens, mail operations, webhook subscriptions —
-behind a **provider-neutral, agent-agnostic** HTTP surface. Core (hadron-server) keeps the
+behind a **provider-neutral, agent-agnostic** HTTP surface. Core (amalit-server) keeps the
 contract, identity, and authorization; this tool does the provider transformation. **One tool
 per provider**: Gmail lands later as a sibling tool; provider-neutrality lives at the core
 boundary (dispatch by `connection.provider`), not inside a multi-provider tool.
 
 **Status: implemented (v1), pre-deploy.** Design: [docs/architecture.md](docs/architecture.md).
-Extraction tracking + decisions: hadron-server#396.
+Extraction tracking + decisions: amalit-server#396.
 
 ## Commands
 
@@ -18,13 +18,13 @@ npm run dev          # tsx watch (port 8080)
 npm test             # vitest — real HTTP + Postgres over a FAKE Graph provider
 npm run typecheck
 npm run db:push      # sync the tool's own DB (dev)
-npm run db:test-setup # one-time: schema into hadrontool_ms_exchange_test
+npm run db:test-setup # one-time: schema into amatool_ms_exchange_test
 ```
 
-Local DBs: `hadrontool_ms_exchange` (dev, via `.env`), `hadrontool_ms_exchange_test`
+Local DBs: `amatool_ms_exchange` (dev, via `.env`), `amatool_ms_exchange_test`
 (pinned by vitest.config.ts — tests never touch dev data).
 
-**Prisma 7** (engine-less; differs from hadron-server's Prisma 6): the CLI
+**Prisma 7** (engine-less; differs from amalit-server's Prisma 6): the CLI
 connection URL lives in `prisma.config.ts` (NOT in the schema datasource
 block); the runtime client connects through `@prisma/adapter-pg` (src/db.ts);
 the generated client is TypeScript under `src/generated/prisma/` (gitignored —
@@ -45,7 +45,7 @@ auto-generates.
 - `src/jobs/renewal.ts` — subscription renewal worker (6h cycle, 12h lookahead, re-register on
   failure).
 
-## Use of Hadron
+## Use of Amalit
 
 This tool has no memory of its own yet — work against the shared ones:
 
@@ -53,7 +53,7 @@ This tool has no memory of its own yet — work against the shared ones:
 - `hrn:mem:hadronmemory.com:specs` — product specs (loc-as-citation)
 - `hrn:mem:hadronmemory.com:hadron-server` — the platform core this tool integrates with
 
-(1) **Query Hadron before reading code/design.** Run `hadron_find_nodes` first, then
+(1) **Query Amalit before reading code/design.** Run `hadron_find_nodes` first, then
 `hadron_get_node` on promising hits; cite node `loc` values.
 
 (2) Read `hadron_get_node hrn:node:hadronmemory.com:dev:instructions` once per session, and
@@ -61,7 +61,7 @@ This tool has no memory of its own yet — work against the shared ones:
 
 (3) Capture a non-obvious finding the moment it emerges (`hadron_create_node` / `hadron_update_node`).
 
-(4) The **Hadron CLI is a superset of the MCP tools.**
+(4) The **Amalit CLI is a superset of the MCP tools.**
 
 **Contract & design sources**:
 - Spec 002 — *Generic Email Tool* (spec-kits): operation names, typed error codes, the `filter`
