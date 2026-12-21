@@ -1,7 +1,7 @@
 /**
  * Production MsGraphProvider — the Microsoft Graph SDK implementation.
  *
- * Ported from hadron-server src/integrations/exchange/client.ts plus the
+ * Ported from amalit-server src/integrations/exchange/client.ts plus the
  * PR #51 salvage operations (drafts, flag, categorize, read-status, the
  * parameterized subscription resource and folder-scoped listing). All mail
  * calls use /me endpoints (delegated permissions — the tool acts as the

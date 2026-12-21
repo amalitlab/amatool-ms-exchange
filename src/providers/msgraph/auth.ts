@@ -1,10 +1,10 @@
 /**
  * Microsoft OAuth 2.0 Authorization Code flow (delegated permissions).
  *
- * Ported from hadron-server src/integrations/exchange/auth.ts (plus the
+ * Ported from amalit-server src/integrations/exchange/auth.ts (plus the
  * PR #51 personal-account salvage: decodeIdToken + the /me fallback).
- * Hadron owns ONE multi-tenant Azure AD app; this tool holds its client
- * secret — hadron-server only builds the user-facing authorize URL.
+ * Amalit owns ONE multi-tenant Azure AD app; this tool holds its client
+ * secret — amalit-server only builds the user-facing authorize URL.
  */
 import { ConnectionUnauthorizedError, ProviderNotConfiguredError } from '../../errors.js';
 import { config } from '../../config.js';
@@ -13,8 +13,8 @@ import type { MicrosoftProfile, TokenResponse } from './types.js';
 const AUTHORITY = 'https://login.microsoftonline.com/common/oauth2/v2.0';
 
 /**
- * The scope set a connect should request. hadron-server builds the authorize
- * URL, so its own list is what the user consents to (hadron-server#633 must add
+ * The scope set a connect should request. amalit-server builds the authorize
+ * URL, so its own list is what the user consents to (amalit-server#633 must add
  * Calendars.Read there); this constant documents the set the tool expects. The
  * tool does NOT send it on the token calls: the code exchange and the refresh
  * omit `scope`, and Microsoft then answers with the scopes the user actually
@@ -41,7 +41,7 @@ function credentials(): { clientId: string; clientSecret: string } {
   return { clientId: config.microsoftClientId, clientSecret: config.microsoftClientSecret };
 }
 
-/** Exchange the authorization code for tokens. The redirectUri must equal the one used on the authorize URL (hadron-server's callback). */
+/** Exchange the authorization code for tokens. The redirectUri must equal the one used on the authorize URL (amalit-server's callback). */
 export async function exchangeMicrosoftCode(code: string, redirectUri: string): Promise<TokenResponse> {
   const { clientId, clientSecret } = credentials();
   const body = new URLSearchParams({

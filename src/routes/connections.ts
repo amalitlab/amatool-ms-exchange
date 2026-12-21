@@ -1,7 +1,7 @@
 /**
  * Connection lifecycle — internal plane (bearer-gated).
  *
- * OAuth handoff (#396 Phase 2): hadron-server owns the user-facing flow and
+ * OAuth handoff (#396 Phase 2): amalit-server owns the user-facing flow and
  * the callback URL; this tool owns the client secret and the tokens. Core's
  * callback forwards the authorization code here; the tool exchanges it,
  * derives the mailbox identity (ID-token claims first — personal Microsoft

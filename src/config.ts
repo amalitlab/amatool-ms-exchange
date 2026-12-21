@@ -1,7 +1,7 @@
 /**
  * Environment configuration, validated once at import time.
  *
- * Posture (mirrors hadrontool-pdf + hadron-server's BASE_URL IIFE): fail LOUD
+ * Posture (mirrors amatool-pdf + amalit-server's BASE_URL IIFE): fail LOUD
  * at boot in production for anything the service cannot safely run without;
  * degrade gracefully in development. Microsoft OAuth credentials are the one
  * deliberate exception — without them the HTTP surface still boots and every
@@ -50,7 +50,7 @@ export const config = {
   /** Public base URL for Graph change notifications (Traefik-exposed). */
   webhookBaseUrl: env('WEBHOOK_BASE_URL'),
 
-  /** hadron-server's internal event ingress; unset ⇒ events logged + dropped. */
+  /** amalit-server's internal event ingress; unset ⇒ events logged + dropped. */
   coreEventsUrl: env('CORE_EVENTS_URL'),
   coreEventsToken: env('CORE_EVENTS_TOKEN'),
 
