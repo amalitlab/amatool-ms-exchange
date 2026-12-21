@@ -1,6 +1,6 @@
 # Agent dev guide — amatool-ms-exchange
 
-**amatool-ms-exchange** (renamed from `amatool-email`, 2026-07-08) is an
+**amatool-ms-exchange** (renamed from `hadrontool-email` on 2026-07-08, and from `hadrontool-ms-exchange` in the Amalit rename) is an
 independently-deployed **Microsoft Exchange email tool** for the Amalit platform: it owns the
 Graph provider relationship — OAuth refresh tokens, mail operations, webhook subscriptions —
 behind a **provider-neutral, agent-agnostic** HTTP surface. Core (amalit-server) keeps the
