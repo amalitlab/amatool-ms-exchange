@@ -13,7 +13,7 @@ amalit-server's email surface dispatches by `connection.provider`.
 
 See [docs/architecture.md](docs/architecture.md) for the boundary, the two
 planes, and the decisions behind them. Extraction tracking:
-[amalit-server#396](https://github.com/hadron-memory/hadron-server/issues/396).
+[amalit-server#396](https://github.com/amalitlab/hadron-server/issues/396).
 
 ## Surface
 

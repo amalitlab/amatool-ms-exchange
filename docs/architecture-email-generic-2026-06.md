@@ -1,11 +1,11 @@
 > **Archived design doc — preserved, not current.**
 >
 > This is the original **provider-agnostic email tool** architecture, written 2026-06-18 in
-> the `amatool-email` repo before it was renamed to `amatool-ms-exchange` and its scope
+> the `hadrontool-email` repo before it was renamed to `hadrontool-ms-exchange` and its scope
 > narrowed to a single provider. It is kept here because the successor docs are per-provider
 > rewrites, not supersets: the cross-provider reasoning below — provider separation, the NATS
 > subject/envelope design, delivery semantics, the dependency list, and the open decisions —
-> has no counterpart in [`architecture.md`](architecture.md) or in `amatool-gmail`, yet it
+> has no counterpart in [`architecture.md`](architecture.md) or in `hadrontool-gmail`, yet it
 > is the reasoning behind the one-tool-per-provider split those repos actually implement.
 >
 > **For current design, read [`architecture.md`](architecture.md).** Treat everything below as
@@ -14,11 +14,11 @@
 
 ---
 
-# amatool-email — Architecture
+# hadrontool-email — Architecture
 
-**Status:** Draft for review · **Date:** 2026-06-18 · Resolves [amatool-email#1](https://github.com/hadron-memory/hadrontool-email/issues/1)
+**Status:** Draft for review · **Date:** 2026-06-18 · Resolves [hadrontool-email#1](https://github.com/hadron-memory/hadrontool-email/issues/1)
 
-A high-level plan for a **generic email integration tool** on the Amalit platform: an
+A high-level plan for a **generic email integration tool** on the Hadron platform: an
 independently-deployed service that owns the email-provider relationship (Microsoft Exchange
 first) and exposes a provider-agnostic, agent-agnostic email surface to the platform over NATS.
 
@@ -29,11 +29,11 @@ where the tool sits, what messages cross the boundary, and what has to exist fir
 
 | Prior art | What we keep | What we change |
 |---|---|---|
-| [spec 002 — Generic Email Tool](https://github.com/hadron-memory/spec-kits/tree/main/specs/002-generic-email-tool) | The whole **contract**: the ~15 operations, the typed error codes, the `filter` shape, the `AgentEmailGrant` Zero-Trust model, the agent-agnostic naming invariant. | spec 002 put the implementation *inside* `amalit-server` (`src/integrations/email/`) and was **pull-only** (webhook/event path explicitly deferred). We move the implementation **out** into this tool and **add the event path**. |
+| [spec 002 — Generic Email Tool](https://github.com/hadron-memory/spec-kits/tree/main/specs/002-generic-email-tool) | The whole **contract**: the ~15 operations, the typed error codes, the `filter` shape, the `AgentEmailGrant` Zero-Trust model, the agent-agnostic naming invariant. | spec 002 put the implementation *inside* `hadron-server` (`src/integrations/email/`) and was **pull-only** (webhook/event path explicitly deferred). We move the implementation **out** into this tool and **add the event path**. |
 | [Platform Tools Architecture (2026-06-17)](https://github.com/hadron-memory/hadron-concept/blob/main/design-discussions/hadron-platform/2026-06-17-platform-tools-architecture/summary.md) | "A tool is the async processing step a feature delegates"; core owns identity/contracts/canonical-write, the tool owns transformation; first-party tools speak NATS directly; contracts are versioned and transport-agnostic. | We apply it concretely for the first event-driven, request/reply tool. |
 | [Message Bus (2026-06-11)](https://github.com/hadron-memory/hadron-concept/blob/main/design-discussions/hadron-platform/2026-06-11-message-bus/summary.md) | NATS JetStream, the narrow `BusClient`, at-least-once + idempotency, the outbox. | This tool is an early exerciser of the bus's pub/sub and request/reply ("V2") patterns. |
 | [Agent Pong](https://github.com/hadron-memory/hadron-concept/tree/main/agents/pong) | The reference consumer — what the surface has to support. | Pong is **not** built here. No agent code or agent name appears in this tool or in the platform. |
-| [amalit-server PR #51](https://github.com/hadron-memory/hadron-server/pull/51) | The user-scoped OAuth refinements were correct. | Rejected: it put **provider + agent** code into the platform. This tool removes *both* from the platform. |
+| [hadron-server PR #51](https://github.com/hadron-memory/hadron-server/pull/51) | The user-scoped OAuth refinements were correct. | Rejected: it put **provider + agent** code into the platform. This tool removes *both* from the platform. |
 
 The one-line stance: **spec 002 took Pong out of the platform; this takes the email *provider* out of the platform too.** What's left in core is contracts, identity, and authorization.
 
@@ -50,13 +50,13 @@ against what the corpus holds *today* and flags every node it would change or ad
 | [`cor:int`](hrn:node:hadronmemory.com::specs::cor:int) — Integrations | Only `cor:int:010` **Git sync** exists. | **Add** — an email-integration feature spec describing this tool and the NATS contract. |
 | [`cor:dmo:050:08`](hrn:node:hadronmemory.com::specs::cor:dmo:050:08) `AgentSubscription` · [`cor:dmo:050:09`](hrn:node:hadronmemory.com::specs::cor:dmo:050:09) `AgentMemoryItem` | Subscription is **license-only** (grants no access); `AgentMemoryItem` is a per-**memory** `(agent, memory, role)` cap. | **Add** — a per-**connection** grant (spec 002's `AgentEmailGrant`), modeled exactly parallel to `AgentMemoryItem` but keyed on the email connection. It does **not** exist in the corpus yet. |
 | [`cor:acl:010:02`](hrn:node:hadronmemory.com::specs::cor:acl:010:02) — strict ownership | Single-owner read/write; ADMIN/OWNER don't bypass. | **Honor** — the per-call grant check below is the email-connection analogue of this Zero-Trust posture. |
-| Message bus · platform-tools architecture | **Not specced** in `cor:*` — only amalit-concept design discussions (2026-06-11, 2026-06-17). | **Depends on** — both must be specced and built before this tool ships (see *What must exist first*). |
+| Message bus · platform-tools architecture | **Not specced** in `cor:*` — only hadron-concept design discussions (2026-06-11, 2026-06-17). | **Depends on** — both must be specced and built before this tool ships (see *What must exist first*). |
 
 ## Where the tool sits
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│  amalit-server (open core)                                             │
+│  hadron-server (open core)                                             │
 │                                                                        │
 │  • Connection identity record  (connectionId, userId, mailbox,        │
 │      provider, status)         — agent-agnostic, provider-agnostic     │
@@ -71,7 +71,7 @@ against what the corpus holds *today* and flags every node it would change or ad
                 │   NATS (internal-only backbone)         ▲
                 ▼                                          │
 ┌──────────────────────────────────────────────────────────────────────┐
-│  amatool-email  (THIS REPO — separate process/container)           │
+│  hadrontool-email  (THIS REPO — separate process/container)           │
 │                                                                        │
 │  • Microsoft Graph adapter     — implements each generic verb          │
 │  • OAuth token store + refresh — provider secrets live here, not core  │
@@ -96,7 +96,7 @@ keeps `refreshTokenEncrypted` and the `webhookSubscriptionId`/`webhookExpiresAt`
 ## Provider separation — one tool per provider
 
 **Decision: one tool per provider, all serving the same generic contract.** Exchange ships in
-this repo (`amatool-email`, v1). IMAP and Gmail, when they land, are *sibling tools in their
+this repo (`hadrontool-email`, v1). IMAP and Gmail, when they land, are *sibling tools in their
 own repos*, subscribing to the same operation contract under a different provider segment.
 
 Why not one tool with internal adapters (the spec-002 `providers/<name>/` shape)?
@@ -211,7 +211,7 @@ publish doesn't drop the email.
 ## Microsoft Exchange integration
 
 The Exchange adapter is the prior Pong work, lifted into this tool and stripped of anything
-Pong-specific. Three pieces already exist in `amalit-server/src/integrations/exchange/`
+Pong-specific. Three pieces already exist in `hadron-server/src/integrations/exchange/`
 (`auth.ts`, `client.ts`, and the webhook lifecycle from PR #51) — they **move here**:
 
 - **OAuth** (delegated, Authorization-Code flow, one multi-tenant Azure app, `/me` endpoints,
@@ -230,14 +230,14 @@ boundary. The bus only ever sees normalized, opaque platform IDs.
 
 ## How the platform integrates the tool
 
-1. **Contract ownership.** amalit-server owns the subjects, payload schemas, versions, and the
+1. **Contract ownership.** hadron-server owns the subjects, payload schemas, versions, and the
    typed error catalog (per the platform-tools model). This tool *complies* with a contract
-   version; the contract docs live with core / amalit-docs, mirrored here.
+   version; the contract docs live with core / hadron-docs, mirrored here.
 2. **Connection lifecycle.** The portal Account page runs the OAuth flow → core gets a
    provider-agnostic `Connection` record; the tool gets the encrypted refresh token. Disconnect
    cascades grant revocation (spec 002's flow, unchanged).
 3. **Authorization stays in core.** Every operation passes `assertGrant(principal, connectionId,
-   agentId)` in amalit-server *before* core issues the NATS request — the grant is the new
+   agentId)` in hadron-server *before* core issues the NATS request — the grant is the new
    per-connection entity (parallel to `AgentMemoryItem`, [`cor:dmo:050:09`](hrn:node:hadronmemory.com::specs::cor:dmo:050:09)).
    Zero-Trust never moves into the tool, and the tool never receives an unauthorized call.
 4. **The agent-facing surface does not change.** Agents still see the ~15 email tools over MCP
@@ -247,14 +247,14 @@ boundary. The bus only ever sees normalized, opaque platform IDs.
 5. **Event dispatch.** Core runs durable consumers on `email.received.v1` / `email.sent.v1`,
    looks up which agents are *granted* the connection *and* subscribed to that event, and
    triggers each via the **headless agent runner**.
-6. **Deployment.** A separate container alongside amalit-server (Komodo/Docker, per message-bus
+6. **Deployment.** A separate container alongside hadron-server (Komodo/Docker, per message-bus
    D4). First-party, so it speaks NATS directly (a leaf node if it runs off-host). A future
    third-party email tool would bind the *same contract* over the HTTP edge instead — the
    contract is transport-agnostic.
 
 ## How Pong uses the tool
 
-Pong is a **no-code agent**: its behavior lives entirely in its Amalit memory (conversations,
+Pong is a **no-code agent**: its behavior lives entirely in its Hadron memory (conversations,
 stages, actions, learned templates) — there is no Pong code in this tool or in the platform.
 
 ```
@@ -309,10 +309,10 @@ event plane → Pong as the first real consumer.
    keeps Zero-Trust and the existing MCP surface in core and keeps the tool ignorant of identity.
    The cost is one extra bus hop per call (the `p95 ≤ 1.5s` budget from spec 002 SC-007 must
    absorb it).
-3. **Repo scope.** Is `amatool-email` the Exchange tool specifically (with IMAP/Gmail as
+3. **Repo scope.** Is `hadrontool-email` the Exchange tool specifically (with IMAP/Gmail as
    sibling repos), or an umbrella that also hosts the shared contract docs? The name suggests
    umbrella; one-tool-per-provider suggests Exchange-specific. Recommend: this repo = Exchange
-   tool + a mirror of the contract; the canonical contract lives with core/amalit-docs.
+   tool + a mirror of the contract; the canonical contract lives with core/hadron-docs.
 4. **Durable request/reply for mutations.** Plain NATS request/reply is at-most-once; mutations
    want durability. Decide whether mutations use a JetStream-backed reply path or
    publish-then-await, and confirm the idempotency-key dedupe store lives in the tool.

@@ -2,7 +2,7 @@
 
 Status: **implemented (v1)**, replacing the earlier draft that predated the
 capability-tool extraction decisions. Decisions recorded 2026-07-08 (Holger)
-on [amalit-server#396](https://github.com/hadron-memory/hadron-server/issues/396)
+on [amalit-server#396](https://github.com/amalitlab/hadron-server/issues/396)
 and in the Amalit node `hadronmemory.com::hadrontool-pdf::reference:hadrontool-email`.
 
 ## Where this sits
