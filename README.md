@@ -67,7 +67,7 @@ catalog (`connection_not_found`, `connection_unauthorized`,
 `{ "error": "<code>", "message": "…", ...fields }`.
 
 ```bash
-curl -sS -X POST http://hadrontool-ms-exchange:8080/ops/list-messages \
+curl -sS -X POST http://amatool-ms-exchange:8080/ops/list-messages \
   -H 'content-type: application/json' \
   -H "authorization: Bearer $MS_EXCHANGE_TOOL_TOKEN" \
   -d '{"connectionId":"…","folder":"inbox","top":10,"unreadOnly":true}'
